@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Crear mi espacio · prueba</title>
+<style>
+:root{color-scheme:dark;--f:#101418;--c:#1a2027;--b:#2c3540;--t:#f2f4f6;--s:#a9b4bf;--a:#ff9d5c;--ok:#5fd6a0;--m:#ff9088}
+*{box-sizing:border-box}
+body{margin:0;background:var(--f);color:var(--t);font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;line-height:1.15;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--s)}
+section{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:18px;margin-top:16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;font:inherit;padding:13px;border-radius:10px;border:1px solid var(--b);background:var(--f);color:var(--t)}
+button,a.bt{display:block;width:100%;min-height:48px;margin-top:12px;padding:12px 16px;border:0;border-radius:12px;background:var(--a);color:#24120a;font:600 16px/1.4 system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.sec{background:transparent!important;color:var(--t)!important;border:1px solid var(--b)!important}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+ol{margin:0;padding-left:22px}
+ol.g>li{margin-bottom:18px}
+ol.g b{color:var(--t)}
+code{display:block;padding:10px;border-radius:8px;background:var(--f);overflow-wrap:anywhere;font-size:14px;margin-top:6px}
+#pasos{list-style:none;padding:0}
+#pasos li{padding:7px 0 7px 30px;position:relative;color:var(--s)}
+#pasos li::before{content:"○";position:absolute;left:4px}
+#pasos li.va{color:var(--t)}#pasos li.va::before{content:"…"}
+#pasos li.ok{color:var(--t)}#pasos li.ok::before{content:"✓";color:var(--ok);font-weight:700}
+#pasos li.mal::before{content:"✕";color:var(--m)}
+#aviso:not(:empty){border-left:4px solid var(--m);padding:10px 12px;margin-top:14px;background:var(--f);color:var(--t);overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Crear mi espacio</h1>
+<p>Página de prueba. No usa ni cambia nada de Naveos: crea todo aparte, en la cuenta de Google con la que entres.</p>
+
+<section id="config" hidden>
+<h2>Primero, una sola vez</h2>
+<p>Google pide dar de alta la app. Lo hace solo el dueño, nunca los clientes. Usá siempre la misma cuenta.</p>
+<ol class="g">
+<li><b>Creá un proyecto.</b> Nombre: Naveos.<a class="bt sec" target="_blank" rel="noopener" href="https://console.cloud.google.com/projectcreate">Abrir</a></li>
+<li><b>Habilitá la API de Apps Script.</b> Mirá que arriba diga el proyecto Naveos y tocá Habilitar.<a class="bt sec" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/script.googleapis.com">Abrir</a></li>
+<li><b>Datos de la app.</b> Tocá Comenzar. Nombre: Naveos. Público: Externo. Poné tu mail donde lo pida.<a class="bt sec" target="_blank" rel="noopener" href="https://console.cloud.google.com/auth/overview">Abrir</a></li>
+<li><b>Agregate como usuario de prueba.</b> Con el Gmail que vas a usar para probar.<a class="bt sec" target="_blank" rel="noopener" href="https://console.cloud.google.com/auth/audience">Abrir</a></li>
+<li><b>Creá el cliente.</b> Tipo: Aplicación web. En “Orígenes autorizados de JavaScript” agregá esta dirección:<code id="origen"></code><button class="sec" id="copiar" type="button">Copiar dirección</button><a class="bt sec" target="_blank" rel="noopener" href="https://console.cloud.google.com/auth/clients/create">Abrir</a></li>
+</ol>
+<label for="cid">Pegá acá el ID de cliente</label>
+<input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="termina en .apps.googleusercontent.com">
+<p style="margin-top:8px">Solo el ID. El “secreto” no hace falta: no lo pegues ni lo compartas.</p>
+<button id="guardar" type="button">Guardar</button>
+</section>
+
+<section id="crear" hidden>
+<label for="nombre">Nombre de tu empresa o iglesia</label>
+<input id="nombre" maxlength="60" value="Prueba">
+<button id="ir" type="button">Entrar con Google y crear</button>
+<ol id="pasos" style="margin-top:16px">
+<li data-p="crear">Crear el proyecto en tu cuenta</li>
+<li data-p="codigo">Cargar el código</li>
+<li data-p="publicar">Publicarlo</li>
+<li data-p="permiso">Tu autorización final</li>
+<li data-p="listo">Carpeta y archivos vacíos</li>
+</ol>
+<div id="aviso" role="alert"></div>
+<a class="bt" id="llave" target="_blank" rel="noopener" href="https://script.google.com/home/usersettings" hidden>Activar el interruptor de Google</a>
+<a class="bt" id="autorizar" target="_blank" rel="noopener" hidden>Dar la autorización final</a>
+</section>
+
+<section id="fin" hidden>
+<h2>Funcionó</h2>
+<p id="resumen"></p>
+<a class="bt" id="carpeta" target="_blank" rel="noopener">Ver la carpeta en Drive</a>
+</section>
+
+<button class="sec" id="cero" type="button" hidden>Empezar otra prueba</button>
+<button class="sec" id="cambiar" type="button" hidden>Cambiar el ID de cliente</button>
+</main>
+
+<script id="gs" type="text/plain">
+var ARCHIVOS = ['usuarios', 'configuracion', 'movimientos'];
+
+function doGet(e) {
+  var r = instalar_();
+  if (e && e.parameter && e.parameter.estado) {
+    return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+  }
+  return HtmlService.createHtmlOutput('<h2 style="font-family:sans-serif">Listo. Ya podés volver a la página anterior.</h2>');
+}
+
+// Se puede llamar varias veces: solo crea lo que falta.
+function instalar_() {
+  var candado = LockService.getScriptLock();
+  candado.waitLock(20000);
+  try {
+    var p = PropertiesService.getScriptProperties();
+    var carpeta = p.getProperty('CARPETA');
+    if (!carpeta) {
+      carpeta = Drive.Files.create({ name: NOMBRE + ' - datos', mimeType: 'application/vnd.google-apps.folder' }).id;
+      p.setProperty('CARPETA', carpeta);
+    }
+    ARCHIVOS.forEach(function (a) {
+      if (p.getProperty('A_' + a)) return;
+      var vacio = Utilities.newBlob(a === 'configuracion' ? '{}' : '[]', 'application/json', a + '.json');
+      p.setProperty('A_' + a, Drive.Files.create({ name: a + '.json', parents: [carpeta] }, vacio).id);
+    });
+    return { ok: true, carpeta: carpeta, archivos: ARCHIVOS.length };
+  } finally {
+    candado.releaseLock();
+  }
+}
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},API='https://script.googleapis.com/v1/projects';
+var PERMISOS='https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments';
+var mem={};
+function lee(k){try{return localStorage.getItem(k)||mem[k]||''}catch(e){return mem[k]||''}}
+function pon(k,v){mem[k]=v;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var est={};try{est=JSON.parse(lee('ESP_EST')||'{}')}catch(e){}
+function guarda(){pon('ESP_EST',JSON.stringify(est))}
+var llave='',vence=0,cliente=null,mira=0,ocupado=false;
+
+function paso(p,c){document.querySelector('[data-p='+p+']').className=c}
+function aviso(t){$('aviso').textContent=t||''}
+function dibuja(){
+  var cid=lee('ESP_CID');
+  $('config').hidden=!!cid;$('crear').hidden=!cid;$('cambiar').hidden=!cid;
+  $('cero').hidden=!est.id;$('fin').hidden=!est.carpeta;
+  if(est.nombre)$('nombre').value=est.nombre;
+  $('nombre').disabled=!!est.id;
+  paso('crear',est.id?'ok':'');paso('codigo',est.codigo?'ok':'');paso('publicar',est.url?'ok':'');
+  paso('permiso',est.carpeta?'ok':est.url?'va':'');paso('listo',est.carpeta?'ok':'');
+  $('ir').hidden=!!est.url;$('ir').textContent=est.id?'Seguir':'Entrar con Google y crear';
+  $('autorizar').hidden=!est.url||!!est.carpeta;if(est.url)$('autorizar').href=est.url;
+  if(est.carpeta){$('carpeta').href='https://drive.google.com/drive/folders/'+encodeURIComponent(est.carpeta);
+    $('resumen').textContent='Se crearon el proyecto, la publicación, la carpeta “'+est.nombre+' - datos” y '+est.archivos+' archivos vacíos.'}
+  clearInterval(mira);if(est.url&&!est.carpeta)mira=setInterval(revisa,5000);
+}
+function pide(met,ruta,cuerpo){
+  return fetch(API+ruta,{method:met,headers:{Authorization:'Bearer '+llave,'Content-Type':'application/json'},body:JSON.stringify(cuerpo)})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+    if(r.ok)return j;var e=new Error((j.error&&j.error.message)||'Error '+r.status);e.cod=r.status;throw e})});
+}
+function manifiesto(){return JSON.stringify({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Argentina/Buenos_Aires',
+  exceptionLogging:'STACKDRIVER',runtimeVersion:'V8',
+  dependencies:{enabledAdvancedServices:[{userSymbol:'Drive',serviceId:'drive',version:'v3'}]},
+  oauthScopes:['https://www.googleapis.com/auth/drive.file'],
+  webapp:{executeAs:'USER_DEPLOYING',access:'ANYONE_ANONYMOUS'}})}
+async function arma(){
+  var p='crear';ocupado=true;$('ir').disabled=true;$('llave').hidden=true;aviso('');
+  try{
+    if(!est.id){paso(p,'va');est.nombre=$('nombre').value.trim()||'Prueba';
+      est.id=(await pide('POST','',{title:est.nombre+' - app'})).scriptId;guarda();paso(p,'ok')}
+    var r='/'+encodeURIComponent(est.id);
+    if(!est.codigo){p='codigo';paso(p,'va');
+      await pide('PUT',r+'/content',{files:[{name:'appsscript',type:'JSON',source:manifiesto()},
+        {name:'Codigo',type:'SERVER_JS',source:'var NOMBRE = '+JSON.stringify(est.nombre)+';\n'+$('gs').textContent.trim()+'\n'}]});
+      est.codigo=1;guarda();paso(p,'ok')}
+    p='publicar';paso(p,'va');
+    if(!est.version){est.version=(await pide('POST',r+'/versions',{description:'Instalación'})).versionNumber;guarda()}
+    var d=await pide('POST',r+'/deployments',{versionNumber:est.version,manifestFileName:'appsscript',description:'Instalación'});
+    var w=(d.entryPoints||[]).filter(function(x){return x.webApp&&x.webApp.url})[0];
+    est.url=w?w.webApp.url:'https://script.google.com/macros/s/'+d.deploymentId+'/exec';guarda();
+    dibuja();
+  }catch(e){
+    paso(p,'mal');var m=String(e.message||e);
+    if(/not enabled the Apps Script API/i.test(m)){$('llave').hidden=false;aviso('Falta activar un interruptor en tu cuenta. Tocá el botón, activalo, esperá un minuto y volvé a tocar “'+(est.id?'Seguir':'Entrar con Google y crear')+'”.')}
+    else if(/has not been used in project|is disabled/i.test(m))aviso('Falta habilitar la API de Apps Script en el proyecto Naveos (paso 2 del alta). Si recién lo hiciste, esperá unos minutos.');
+    else if(e.cod===401){llave='';aviso('Se venció el ingreso. Tocá el botón de nuevo.')}
+    else if(e instanceof TypeError)aviso('No se pudo hablar con Google. Revisá internet y probá de nuevo.');
+    else aviso('Google contestó: '+m);
+  }finally{ocupado=false;$('ir').disabled=false}
+}
+async function revisa(){
+  if(!est.url||est.carpeta||document.hidden)return;
+  try{var j=await(await fetch(est.url+'?estado=1')).json();
+    if(j.ok&&est.url){est.carpeta=j.carpeta;est.archivos=j.archivos;guarda();aviso('');dibuja()}}catch(e){/* todavía sin autorizar */}
+}
+$('ir').onclick=function(){
+  if(ocupado)return;aviso('');
+  if(llave&&Date.now()<vence)return arma();
+  if(!(window.google&&google.accounts&&google.accounts.oauth2))return aviso('Todavía no cargó el ingreso de Google. Esperá unos segundos y tocá de nuevo.');
+  cliente=google.accounts.oauth2.initTokenClient({client_id:lee('ESP_CID'),scope:PERMISOS,
+    callback:function(t){
+      if(t.error)return aviso('Google no dio el permiso: '+(t.error_description||t.error));
+      if(!google.accounts.oauth2.hasGrantedAllScopes.apply(null,[t].concat(PERMISOS.split(' '))))return aviso('Faltó marcar los permisos. Tocá de nuevo y dejá las dos casillas marcadas.');
+      llave=t.access_token;vence=Date.now()+(t.expires_in-60)*1000;arma()},
+    error_callback:function(e){aviso(e.type==='popup_failed_to_open'?'El celular bloqueó la ventana de Google. Permitila y tocá de nuevo.':'Se cerró la ventana de Google antes de terminar.')}});
+  cliente.requestAccessToken();
+};
+$('guardar').onclick=function(){
+  var v=$('cid').value.trim();
+  if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)){$('cid').focus();return alert('Ese no es el ID de cliente. Tiene que terminar en .apps.googleusercontent.com')}
+  pon('ESP_CID',v);dibuja()};
+$('copiar').onclick=function(){navigator.clipboard.writeText(location.origin).then(function(){$('copiar').textContent='Copiada'},function(){$('copiar').textContent='Copiala a mano'})};
+$('cambiar').onclick=function(){$('cid').value=lee('ESP_CID');pon('ESP_CID','');llave='';dibuja()};
+$('cero').onclick=function(){if(confirm('Lo que ya se creó queda en tu Drive. ¿Empezar otra?')){est={};pon('ESP_EST','');aviso('');dibuja()}};
+document.addEventListener('visibilitychange',revisa);
+$('origen').textContent=location.origin;
+dibuja();revisa();
+if(/[?&]conexion/.test(location.search)){llave='x';pide('POST','',{title:'x'}).catch(function(e){aviso('Conexión: '+(e.cod?'Google responde ('+e.cod+')':'bloqueada: '+e));$('crear').hidden=false})}
+})();
+</script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+</body>
+</html>
